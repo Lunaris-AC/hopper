@@ -8,11 +8,12 @@
 <link rel="icon" href="/logo.png">
 <link rel="stylesheet" href="/site.css">
 <style>
-  .hero { display: flex; gap: 16px; align-items: center; }
-  .hero img { width: 56px; height: 56px; border-radius: 12px; }
-  .tag { margin: 2px 0 0; color: var(--muted); }
-  .note { margin: 20px 0 0; font-size: 14px; color: var(--muted); }
-  form { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 8px; }
+  .hero { display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center; padding-top: 12px; }
+  .hero img { width: 64px; height: 64px; border-radius: 14px; }
+  .hero h1 { font-size: 32px; }
+  .tag { margin: 2px 0 0; color: var(--muted); font-size: 17px; }
+  .note { margin: 16px auto 0; max-width: 640px; font-size: 14px; color: var(--muted); text-align: center; }
+  form { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px auto 8px; max-width: 640px; }
   input { font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); }
   #mod { flex: 1 1 320px; min-width: 0; }
   #game { width: 110px; }
@@ -24,7 +25,7 @@
   .port label { font-size: 14px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
   .port select { font: inherit; font-size: 14px; padding: 7px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); }
   .port .msg.bad { color: var(--missing); }
-  .examples { font-size: 14px; color: var(--muted); }
+  .examples { font-size: 14px; color: var(--muted); text-align: center; }
   .examples a { color: inherit; }
   .ported { margin-top: 16px; padding: 14px 16px; border-radius: 10px; background: var(--direct-bg); color: var(--ink); }
   .ported strong { color: var(--direct); }
@@ -37,6 +38,25 @@
   .mod a { color: inherit; }
   .small { font-size: 14px; color: var(--muted); }
   .verdict { margin: 18px 0 4px; font-size: 22px; font-weight: 700; }
+  /* The result's header and verdict panel. */
+  .mod { justify-content: space-between; flex-wrap: wrap; }
+  .mod .who { display: flex; gap: 14px; align-items: center; min-width: 0; }
+  .pill { padding: 4px 12px; border-radius: 99px; font-weight: 700; font-size: 14px; }
+  .p-easy { color: var(--direct); background: var(--direct-bg); } .p-partial { color: var(--partial); background: var(--partial-bg); }
+  .p-needs_a_person { color: var(--accent); background: var(--soft); } .p-cant_port { color: var(--missing); background: var(--missing-bg); }
+  .panel { margin-top: 16px; padding: 16px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); }
+  .panel .verdict { margin: 0 0 4px; }
+  .panel .plain { margin: 0; }
+  .known { margin-top: 14px; }
+  .known .line { font-size: 14px; margin-bottom: 6px; }
+  .known .line b { font-size: 16px; }
+  .meter { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--soft); }
+  .meter i { display: block; height: 100%; }
+  .meter .m-ok { background: var(--direct); } .meter .m-missing { background: var(--missing); } .meter .m-new { background: var(--unknown); opacity: .5; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; font-size: 13px; color: var(--muted); }
+  .legend span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; background: var(--k); }
+  .section { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .section h3 { margin: 0 0 6px; }
   .v-easy { color: var(--direct); } .v-partial { color: var(--partial); } .v-needs_a_person { color: var(--accent); } .v-cant_port { color: var(--missing); }
   h3 { margin: 22px 0 8px; font-size: 16px; }
   .badge { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 13px; font-weight: 600; white-space: nowrap; }
@@ -54,6 +74,30 @@
   .plain { margin: 8px 0 0; }
   .mode-hint { margin-top: 18px; font-size: 14px; color: var(--muted); }
   .mode-hint button { font: inherit; padding: 0; background: none; color: var(--accent); text-decoration: underline; border: 0; cursor: pointer; font-weight: 400; }
+  /* What the page shows before a check: how it works, the survey's numbers, mods ready to port. */
+  #intro h2 { margin: 44px 0 4px; font-size: 20px; text-align: center; }
+  #intro .lead { margin: 0 0 14px; font-size: 14px; color: var(--muted); text-align: center; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; counter-reset: step; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .step { text-align: center; }
+  .step b { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .step b::before { counter-increment: step; content: counter(step); display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 99px; background: var(--accent); color: var(--accent-ink); font-size: 13px; }
+  .step p { margin: 0; font-size: 14px; color: var(--muted); }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .tile { text-align: center; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; color: inherit; text-decoration: none; }
+  .tile:hover { border-color: var(--muted); }
+  .tile b { display: block; font-size: 24px; line-height: 1.2; }
+  .tile span { color: var(--muted); font-size: 14px; }
+  .t-easy b { color: var(--direct); } .t-partial b { color: var(--partial); } .t-needs b { color: var(--accent); } .t-license b { color: var(--missing); }
+  .rows { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-top: 1px solid var(--line); }
+  .row:first-child { border-top: 0; }
+  .row .main { flex: 1; min-width: 0; }
+  .row .title { font-weight: 600; overflow-wrap: anywhere; }
+  .row .sub { color: var(--muted); font-size: 13px; }
+  .row .go { flex: none; font-size: 14px; }
+  .more { margin: 10px 0 0; font-size: 14px; text-align: center; }
+  @media (max-width: 640px) { .steps { grid-template-columns: 1fr; } .tiles { grid-template-columns: 1fr 1fr; } }
 </style>
 </head>
 <body>
@@ -76,6 +120,26 @@
   <div class="examples">Try <a href="?mod=no-mining-cooldown">No Mining Cooldown</a>, <a href="?mod=commandkeys">CommandKeys</a> or <a href="?mod=sodium">Sodium</a>.</div>
 
   <div id="out"></div>
+
+  <div id="intro">
+    <h2>How it works</h2>
+    <div class="steps">
+      <div class="step"><b>Paste a link</b><p>Any Fabric or NeoForge mod on Modrinth, by its link or its name.</p></div>
+      <div class="step"><b>Get a verdict</b><p>Hopper checks the license, then says how much of the mod it knows: easy, partial or needs a person.</p></div>
+      <div class="step"><b>Start the port</b><p>Download a Horizon or Sunrise project with the hooks in place and TODOs for the rest.</p></div>
+    </div>
+
+    <div id="survey-box" hidden>
+      <h2>Every client mod, checked</h2>
+      <p class="lead" id="survey-lead"></p>
+      <div class="tiles" id="tiles"></div>
+
+      <h2>Ready to port</h2>
+      <p class="lead">The most downloaded mods that Hopper knows almost fully and whose license allows porting.</p>
+      <div class="rows" id="ready"></div>
+      <p class="more"><a href="/survey#ready">See all the mods ready to port</a></p>
+    </div>
+  </div>
 
 </main>
 <!--FOOTER-->
@@ -101,33 +165,38 @@ function render(c) {
   const out = $("out");
   out.replaceChildren();
   const r = c.report, card = el("div", "card");
-  const mod = el("div", "mod");
-  if (c.icon_url) { const i = el("img"); i.src = c.icon_url; i.alt = ""; mod.append(i); }
+  const mod = el("div", "mod"), who = el("div", "who");
+  if (c.icon_url) { const i = el("img"); i.src = c.icon_url; i.alt = ""; who.append(i); }
   const name = el("div");
   const h = el("h2"); const a = el("a", "", c.title);
   a.href = "https://modrinth.com/mod/" + encodeURIComponent(c.slug); h.append(a);
   name.append(h);
   if (c.file) name.append(el("div", "small", c.version + " · " + c.file));
-  mod.append(name); card.append(mod);
+  who.append(name);
+  mod.append(who, el("span", "pill p-" + r.verdict, VERDICT[r.verdict] || r.verdict));
+  card.append(mod);
   for (const p of portsOf(c.slug)) card.append(portedBanner(p));
 
-  card.append(el("div", "verdict v-" + r.verdict, VERDICT[r.verdict] || r.verdict));
-  card.append(el("p", "plain normal", MEANING[r.verdict] || ""));
-  card.append(el("div", "small expert", r.summary));
+  // The verdict, what it means, and how much of the mod Hopper knows.
+  const panel = el("div", "panel");
+  panel.append(el("div", "verdict v-" + r.verdict, VERDICT[r.verdict] || r.verdict));
+  panel.append(el("p", "plain normal", MEANING[r.verdict] || ""));
+  panel.append(el("div", "small expert", r.summary));
+  if (r.scan && r.verdict !== "cant_port") panel.append(knownMeter(r.scan));
+  card.append(panel);
   if (r.scan && r.verdict !== "cant_port") card.append(portButton(c));
 
-  card.append(el("h3", "", "License"));
+  const licBox = el("div", "section");
+  licBox.append(el("h3", "", "License"));
   const lic = el("div");
   lic.append(el("span", "badge b-" + r.license.verdict, LICENSE[r.license.verdict]), " ", el("code", "", r.license.id || "none"));
-  card.append(lic, el("p", "notes", r.license.reason));
+  licBox.append(lic, el("p", "notes", r.license.reason));
+  card.append(licBox);
 
   const s = r.scan;
   if (s) {
-    const known = s.mapped.length, unknown = s.unknown.length + s.unknown_mixins.length;
-    card.append(el("p", "small normal", "Hopper recognises " + known + " things this mod uses" + (unknown ? ", and " + unknown + " are new to it" : "") + ". Switch to Expert for the full list."));
-  }
-  if (s) {
-    const st = el("div", "stats expert");
+    card.append(el("p", "small normal section", "Switch to Expert at the top for every name this mod uses and what it maps to."));
+    const st = el("div", "stats expert section");
     st.append(el("span", "", s.loader === "neoforge" ? "NeoForge" : "Fabric"), el("span", "", s.classes + " classes"), el("span", "", s.mixins + " mixins"),
       el("span", "", "side: " + (s.environment === "*" ? "client and server" : s.environment)));
     if (s.bundled.length) st.append(el("span", "", "bundles " + s.bundled.length + " jars (not checked)"));
@@ -176,6 +245,32 @@ function render(c) {
     }
   }
   out.append(card);
+}
+
+// A bar of what the mod uses: names that work on Horizon, ones with no Horizon API yet, and new ones.
+function knownMeter(s) {
+  const ok = s.mapped.filter((m) => m.status !== "missing").length;
+  const missing = s.mapped.length - ok;
+  const unknown = s.unknown.length + s.unknown_mixins.length;
+  const total = ok + missing + unknown;
+  const box = el("div", "known");
+  if (!total) { box.append(el("div", "line small", "Hopper found nothing it reads in this mod's code.")); return box; }
+  const line = el("div", "line");
+  line.append(el("b", "", Math.round((ok / total) * 100) + "%"), " of what this mod uses works on Horizon (" + ok + " of " + total + ")");
+  const meter = el("div", "meter");
+  meter.setAttribute("role", "img");
+  meter.setAttribute("aria-label", ok + " work, " + missing + " have no Horizon API yet, " + unknown + " are new to Hopper");
+  for (const [cls, n] of [["m-ok", ok], ["m-missing", missing], ["m-new", unknown]]) {
+    if (!n) continue;
+    const i = el("i", cls); i.style.width = (n / total) * 100 + "%"; meter.append(i);
+  }
+  const legend = el("div", "legend");
+  for (const [color, n, text] of [["var(--direct)", ok, "work"], ["var(--missing)", missing, "no Horizon API yet"], ["color-mix(in srgb, var(--unknown) 50%, transparent)", unknown, "new to Hopper"]]) {
+    if (!n) continue;
+    const sp = el("span", "", n + " " + text); sp.style.setProperty("--k", color); legend.append(sp);
+  }
+  box.append(line, meter, legend);
+  return box;
 }
 
 // Finished ports, from ports/ in the repository.
@@ -324,7 +419,37 @@ async function checkOnServer(target, game) {
   return body;
 }
 
+// The survey's numbers and its most downloaded easy mods, under the form until a check runs.
+function count(n) {
+  if (n >= 1e6) return (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + "M";
+  if (n >= 1e3) return Math.round(n / 1e3) + "k";
+  return String(n);
+}
+fetch("/api/survey").then((r) => r.json()).then((d) => {
+  if (!d.verdicts) return;
+  const v = d.verdicts, total = Object.values(v).reduce((a, b) => a + b, 0);
+  $("survey-lead").textContent = "On " + d.date + ", Hopper checked all " + total.toLocaleString() + " Fabric and NeoForge mods for Minecraft 26.x that run on the client.";
+  for (const [cls, n, label] of [["t-easy", v.easy, "easy"], ["t-partial", v.partial, "partial"], ["t-needs", v.needs_a_person, "need a person"], ["t-license", v.cant_port, "stopped by their license"]]) {
+    const t = el("a", "tile " + cls);
+    t.href = "/survey";
+    t.append(el("b", "", (n || 0).toLocaleString()), el("span", "", label));
+    $("tiles").append(t);
+  }
+  for (const m of (d.easy || []).slice(0, 5)) {
+    const row = el("div", "row"), main = el("div", "main");
+    const name = el("a", "title", m.title);
+    name.href = "https://modrinth.com/mod/" + encodeURIComponent(m.slug);
+    main.append(name, el("div", "sub", (m.loader === "neoforge" ? "NeoForge" : "Fabric") + " · " + count(m.downloads) + " downloads"));
+    const go = el("a", "go", "Check");
+    go.href = "/?mod=" + encodeURIComponent(m.slug);
+    row.append(main, go);
+    $("ready").append(row);
+  }
+  $("survey-box").hidden = false;
+}).catch(() => {});
+
 async function check(target, game) {
+  $("intro").hidden = true;
   const go = $("go"), out = $("out");
   go.disabled = true; go.textContent = "Checking…";
   const say = (text) => out.replaceChildren(el("div", "card small", text));
