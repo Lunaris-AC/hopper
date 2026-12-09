@@ -18,9 +18,13 @@
     "horizon": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["registry", "builds"],
+      "required": ["builds"],
+      "anyOf": [{ "required": ["registry"] }, { "required": ["download", "source"] }],
+      "dependentRequired": { "download": ["source"] },
       "properties": {
         "registry": { "type": "string", "pattern": "^[a-z0-9_-]+$" },
+        "download": { "type": "string", "pattern": "^https://" },
+        "source": { "type": "string", "pattern": "^https://" },
         "name": { "type": "string", "minLength": 1 },
         "builds": { "type": "string", "minLength": 1 }
       }

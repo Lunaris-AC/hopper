@@ -43,7 +43,7 @@ for path in files:
         errors.append(f"{name}: same mapping as {seen[key]}")
     seen[key] = name
 
-# Finished ports: one per registry id, matching its file name.
+# Finished ports: one per registry id (or the mod's id when it isn't on the registry), matching its file name.
 port_validator = Draft202012Validator(json.loads((root / "schema" / "port.schema.json").read_text(encoding="utf-8")))
 ports = sorted((root / "ports").glob("*.toml"))
 for path in ports:
