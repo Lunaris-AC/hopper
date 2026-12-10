@@ -374,6 +374,19 @@ mod tests {
     }
 
     #[test]
+    fn a_class_named_like_a_mapped_one_stays_unknown() {
+        let library = Library::from_json(
+            r#"[{"id": "types/items", "from": {"loader": "fabric", "class": "a.Items"},
+                 "to": {"rust": "x"}, "info": {"status": "direct", "notes": "x", "since_api": "0.2"}}]"#,
+        )
+        .unwrap();
+        // Items is mapped; Item is another class, though its name starts the same.
+        let refs = BTreeSet::from([r("a.Items", Some("STONE")), r("a.Item", None)]);
+        let (_, unknown) = resolve(&library, &refs);
+        assert_eq!(unknown.keys().collect::<Vec<_>>(), ["a.Item"]);
+    }
+
+    #[test]
     fn mixins_into_other_mods_are_compatibility() {
         assert!(compat_target("com.terraformersmc.modmenu.event.ModMenuEventHandler"));
         assert!(compat_target("net.caffeinemc.mods.sodium.client.gui.SodiumOptionsGUI"));
