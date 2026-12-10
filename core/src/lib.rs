@@ -210,24 +210,7 @@ pub fn scan(library: &Library, jar: &[u8]) -> Result<Scan, CheckError> {
     scan.environment = meta.environment;
     scan.obfuscated = obfuscated(&own_names);
 
-    // Code references: one row per entry; a class reference alone counts only when no member of it matched.
-    let mut rows: BTreeMap<String, Mapped> = BTreeMap::new();
-    let mut unknown: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
-    for r in &refs {
-        let found = library.find(&r.class, r.member.as_deref());
-        if found.is_empty() {
-            let members = unknown.entry(r.class.clone()).or_default();
-            if let Some(m) = &r.member {
-                members.insert(m.clone());
-            }
-            continue;
-        }
-        for e in found {
-            rows.entry(e.id.clone()).or_insert_with(|| row(e, r, "call"));
-        }
-    }
-    // A class whose members all mapped, or that only appears as a type, isn't unknown on its own.
-    unknown.retain(|class, members| !(members.is_empty() && rows.values().any(|m| m.fabric.starts_with(class.as_str()))));
+    let (mut rows, unknown) = resolve(library, &refs);
 
     for (class, method) in &mixin_uses {
         if compat_target(class) {
@@ -252,6 +235,36 @@ pub fn scan(library: &Library, jar: &[u8]) -> Result<Scan, CheckError> {
     unknown.sort_by(|a, b| b.members.len().cmp(&a.members.len()).then(a.class.cmp(&b.class)));
     scan.unknown = unknown;
     Ok(scan)
+}
+
+/// Code references: one row per entry, and the classes the library doesn't know with their unknown members.
+/// A class reference alone counts only when no member of it (or of a class nested in it) matched.
+fn resolve(library: &Library, refs: &BTreeSet<Ref>) -> (BTreeMap<String, Mapped>, BTreeMap<String, BTreeSet<String>>) {
+    let mut rows: BTreeMap<String, Mapped> = BTreeMap::new();
+    let mut unknown: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    // Every class with a reference that matched: a row keeps only the first name of its entry, and an
+    // entry's aliases can name other classes (Products$P2#apply and Products$P3#apply share one).
+    let mut matched: BTreeSet<&str> = BTreeSet::new();
+    for r in refs {
+        let found = library.find(&r.class, r.member.as_deref());
+        if found.is_empty() {
+            let members = unknown.entry(r.class.clone()).or_default();
+            if let Some(m) = &r.member {
+                members.insert(m.clone());
+            }
+            continue;
+        }
+        matched.insert(&r.class);
+        for e in found {
+            rows.entry(e.id.clone()).or_insert_with(|| row(e, r, "call"));
+        }
+    }
+    // A class whose members all mapped, or that only appears as a type, isn't unknown on its own.
+    unknown.retain(|class, members| {
+        !(members.is_empty()
+            && matched.iter().any(|m| *m == class || m.strip_prefix(class.as_str()).is_some_and(|rest| rest.starts_with('$'))))
+    });
+    (rows, unknown)
 }
 
 fn row(e: &library::Entry, r: &Ref, via: &'static str) -> Mapped {
@@ -329,6 +342,36 @@ fn judge(scan: &Scan) -> (Overall, String) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn r(class: &str, member: Option<&str>) -> Ref {
+        Ref { class: class.into(), member: member.map(str::to_string) }
+    }
+
+    #[test]
+    fn a_class_matched_through_a_shared_entry_is_not_unknown() {
+        let library = Library::from_json(
+            r#"[{"id": "types/apply", "from": {"loader": "fabric", "class": "a.P2", "member": "apply",
+                 "aliases": ["a.P3#apply"]}, "to": {"rust": "x"}, "info": {"status": "partial", "notes": "x", "since_api": "0.2"}}]"#,
+        )
+        .unwrap();
+        // P2#apply makes the entry's row; P3#apply matches the same entry, so P3 named alone is known too.
+        let refs = BTreeSet::from([r("a.P2", Some("apply")), r("a.P3", Some("apply")), r("a.P3", None), r("a.P4", None)]);
+        let (rows, unknown) = resolve(&library, &refs);
+        assert_eq!(rows.len(), 1);
+        assert_eq!(unknown.keys().collect::<Vec<_>>(), ["a.P4"]);
+    }
+
+    #[test]
+    fn an_outer_class_named_alone_is_known_when_a_nested_one_matched() {
+        let library = Library::from_json(
+            r#"[{"id": "types/inner", "from": {"loader": "fabric", "class": "a.Outer$Inner", "member": "x"},
+                 "to": {"rust": "x"}, "info": {"status": "direct", "notes": "x", "since_api": "0.2"}}]"#,
+        )
+        .unwrap();
+        let refs = BTreeSet::from([r("a.Outer$Inner", Some("x")), r("a.Outer", None), r("a.OuterTwo", None)]);
+        let (_, unknown) = resolve(&library, &refs);
+        assert_eq!(unknown.keys().collect::<Vec<_>>(), ["a.OuterTwo"]);
+    }
 
     #[test]
     fn mixins_into_other_mods_are_compatibility() {
